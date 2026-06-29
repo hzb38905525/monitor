@@ -42,10 +42,10 @@ public class AlertLevel {
     private String name;
 
     /**
-     * 严重程度。
+     * 通知优先级权重。
      *
      * 约定：
-     * 数值越大，越严重。
+     * 数值越大，通知优先级越高。
      */
-    private Integer severity;
+    private Integer priorityWeight;
 }

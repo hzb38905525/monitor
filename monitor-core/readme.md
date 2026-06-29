@@ -104,18 +104,38 @@ CollectRequest
 
 ## 跳过通知
 
-当 `Decider` 返回 `shouldNotify = false` 时，`MonitorRunner` 不调用 `Notifier`，而是返回跳过通知的 `NotifyResult`。
+当 `Decider` 返回 `DecisionType.SKIP` 时，`MonitorRunner` 不调用 `Notifier`，而是返回跳过通知的 `NotifyResult`。
 
 跳过通知表示本次监控链路正常完成，只是当前状态不需要发送通知。
+
+## 决策类型
+
+`Decision` 使用 `DecisionType` 表达一次评估后的处理结论：
+
+- `ABNORMAL_NOTIFY`：需要发送异常通知，可以携带告警级别。
+- `RECOVERY_NOTIFY`：需要发送恢复正常通知。
+- `SKIP`：不需要发送通知。
+
+## 默认决策器
+
+`SimpleDecider` 是 `monitor-core` 提供的内置默认 `Decider`。
+
+它基于 `EvaluationStatus.severity` 决定是否通知和告警级别：
+
+- `severity = 0`：不通知。
+- `severity = 1`：通知，告警级别为 `P3`。
+- `severity = 2`：通知，告警级别为 `P2`。
+- `severity >= 3`：通知，告警级别为 `P1`。
+
+`NumberEvaluationStatuses` 提供了一组遵循该 severity 约定的内置评估状态，业务 evaluator 可以直接复用，也可以按相同约定返回自己的 `EvaluationStatus`。
 
 ## 后续演进
 
 建议按以下顺序推进：
 
 1. 为 `MonitorRunner` 补充契约测试，固定正常通知、跳过通知、异常传播等行为。
-2. 提供一个默认 `Decider`，按 `EvaluationStatus.severity` 映射是否通知和告警级别。
-3. 在 Spring Boot autoconfigure 模块中组装默认 `MonitorRunner`。
-4. 提供一个最小示例，验证 starter 的接入体验。
+2. 在 Spring Boot autoconfigure 模块中组装默认 `MonitorRunner`。
+3. 提供一个最小示例，验证 starter 的接入体验。
 
 
 
